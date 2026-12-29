@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Pakistan Drive</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#071b12;color:white;font-family:Arial;text-align:center}
+
+header{padding:18px;background:#08783e;font-size:26px;font-weight:bold}
+
+#game{display:none}
+
+canvas{width:100%;height:58vh;background:#555;display:block}
+
+button{background:#08783e;color:white;border:0;border-radius:12px;padding:15px;margin:7px;font-size:17px}
+
+.menu{padding:25px}
+
+#hud{padding:10px;background:#111}
+
+</style>
+
+</head>
+
+<body>
+
+<header>🇵🇰 PAKISTAN DRIVE</header>
+
+<div id="loading" class="menu">
+
+<h2>Welcome to Pakistan</h2>
+
+<p>Loading game...</p>
+
+<h2 id="count">10</h2>
+
+</div>
+
+<div id="menu" class="menu" style="display:none">
+
+<h2>Main Menu</h2>
+
+<button onclick="garage()">Garage</button>
+
+<button onclick="settings()">Settings</button>
+
+<button onclick="start()">Drive</button>
+
+<p id="info"></p>
+
+</div>
+
+<div id="game">
+
+<div id="hud">Speed: <span id="speed">0</span> km/h</div>
+
+<canvas id="road"></canvas>
+
+<button ontouchstart="left=true" ontouchend="left=false" onmousedown="left=true" onmouseup="left=false">⬅ LEFT</button>
+
+<button ontouchstart="gas=true" ontouchend="gas=false" onmousedown="gas=true" onmouseup="gas=false">GAS</button>
+
+<button ontouchstart="brake=true" ontouchend="brake=false" onmousedown="brake=true" onmouseup="brake=false">BRAKE</button>
+
+<button ontouchstart="right=true" ontouchend="right=false" onmousedown="right=true" onmouseup="right=false">RIGHT ➡</button>
+
+<button onclick="back()">MENU</button>
+
+</div>
+
+<script>
+
+let left=false,right=false,gas=false,brake=false;
+
+let speed=0,carX=0,frame=0;
+
+let canvas=document.getElementById("road");
+
+let ctx=canvas.getContext("2d");
+
+let n=10;
+
+let timer=setInterval(()=>{
+
+ n--;
+
+ document.getElementById("count").textContent=n;
+
+ if(n<=0){
+
+ clearInterval(timer);
+
+ document.getElementById("loading").style.display="none";
+
+ document.getElementById("menu").style.display="block";
+
+ }
+
+},1000);
+
+function garage(){
+
+ document.getElementById("info").textContent="Selected car: Toyota Corolla";
+
+}
+
+function settings(){
+
+ document.getElementById("info").textContent="Pakistan Drive Settings";
+
+}
+
+function start(){
+
+ document.getElementById("menu").style.display="none";
+
+ document.getElementById("game").style.display="block";
+
+ canvas.width=window.innerWidth;
+
+ canvas.height=window.innerHeight*.58;
+
+ draw();
+
+}
+
+function back(){
+
+ document.getElementById("game").style.display="none";
+
+ document.getElementById("menu").style.display="block";
+
+ speed=0;
+
+}
+
+function draw(){
+
+ if(document.getElementById("game").style.display==="none")return;
+
+ frame++;
+
+ if(gas)speed=Math.min(220,speed+0.5);
+
+ else speed=Math.max(0,speed-0.15);
+
+ if(brake)speed=Math.max(0,speed-1.2);
+
+ if(left)carX=Math.max(-100,carX-3);
+
+ if(right)carX=Math.min(100,carX+3);
+
+ let w=canvas.width,h=canvas.height;
+
+ ctx.clearRect(0,0,w,h);
+
+ ctx.fillStyle="#267a35";ctx.fillRect(0,0,w,h);
+
+ ctx.fillStyle="#555";ctx.beginPath();
+
+ ctx.moveTo(w*.25,0);ctx.lineTo(w*.75,0);
+
+ ctx.lineTo(w*.95,h);ctx.lineTo(w*.05,h);ctx.fill();
+
+ ctx.strokeStyle="white";ctx.lineWidth=5;
+
+ ctx.setLineDash([35,30]);
+
+ ctx.beginPath();ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.stroke();
+
+ ctx.setLineDash([]);
+
+ let x=w/2+carX;
+
+ ctx.fillStyle="#e3e3e3";
+
+ ctx.fillRect(x-23,h-100,46,75);
+
+ ctx.fillStyle="#111";
+
+ ctx.fillRect(x-17,h-90,34,20);
+
+ ctx.fillStyle="#c22";
+
+ ctx.fillRect(x-17,h-35,34,9);
+
+ document.getElementById("speed").textContent=Math.round(speed);
+
+ requestAnimationFrame(draw);
+
+}
+
+</script>
+
+</body>
+
+</html>
